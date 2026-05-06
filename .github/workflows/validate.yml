@@ -1,0 +1,44 @@
+name: Validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Validate package.json
+        run: node -e "JSON.parse(require('fs').readFileSync('package.json'))"
+
+      - name: Validate JS syntax (src + test)
+        run: |
+          for f in $(find src test -name "*.js" -not -path "*/node_modules/*"); do
+            node --check "$f"
+          done
+
+      - name: Check required meta files
+        run: |
+          test -f LICENSE
+          test -f README.md
+          test -f CHANGELOG.md
+          test -f CONTRIBUTING.md
+          test -f wrangler.toml
+          test -f package.json
+
+      - name: Check README has key sections
+        run: |
+          grep -q "## Why this exists" README.md
+          grep -q "## Tech stack" README.md
+          grep -q "## Limitations" README.md
+          grep -q "## License" README.md
