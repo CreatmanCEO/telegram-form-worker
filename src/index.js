@@ -1,8 +1,14 @@
 export default {
   async fetch(request, env, ctx) {
-    const BOT_TOKEN = '8157141771:AAHxRzh3_kCS1amiPTaXw3FTYnN-GrBdt-g';
-    const CHAT_ID = '338930874';
-    const ALLOWED_ORIGIN = 'https://itpovar.ru';
+    // Secrets (set via `wrangler secret put BOT_TOKEN` etc.) — never commit values to source.
+    // See .env.example for the full list of required secrets and how to set them.
+    const BOT_TOKEN = env.BOT_TOKEN;
+    const CHAT_ID = env.CHAT_ID;
+    const ALLOWED_ORIGIN = env.ALLOWED_ORIGIN; // e.g. 'https://your-site.example'
+
+    if (!BOT_TOKEN || !CHAT_ID || !ALLOWED_ORIGIN) {
+      return new Response('Worker is not configured. Set BOT_TOKEN, CHAT_ID, ALLOWED_ORIGIN as Wrangler secrets.', { status: 500 });
+    }
 
     if (request.method === 'OPTIONS') {
       return new Response(null, {
@@ -21,7 +27,7 @@ export default {
 
     try {
       const requestData = await request.json();
-      
+
       const message = `
 🔥 Новая заявка с сайта!
 
